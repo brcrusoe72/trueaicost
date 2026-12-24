@@ -76,6 +76,12 @@ test('unknown project type falls back to custom, never throws', function () {
   assert.ok(r.tco.mid > 0);
 });
 
+test('non-string category selections use defaults without coercion', function () {
+  var actual = M.estimateAICost({ projectType: ['chatbot'], companySize: ['small'] });
+  var expected = M.estimateAICost({ projectType: 'custom', companySize: 'mid' });
+  assert.deepStrictEqual(actual, expected);
+});
+
 test('non-finite numeric inputs cannot corrupt model output', function () {
   var r = M.estimateAICost({
     projectType: 'chatbot',

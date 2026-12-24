@@ -205,6 +205,10 @@
     return Math.max(0, finiteNumber(value, 0));
   }
 
+  function hasCategory(table, value) {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(table, value);
+  }
+
   function trace(assumptions, key, label, value, basis, source, note) {
     assumptions.push({ key: key, label: label, value: value, basis: basis, source: source, note: note || '' });
   }
@@ -214,8 +218,8 @@
    * -------------------------------------------------------------------------*/
   function estimateAICost(raw) {
     var input = raw || {};
-    var projectType = BASE_COSTS[input.projectType] ? input.projectType : 'custom';
-    var companySize = SIZE_MULT[input.companySize] ? input.companySize : 'mid';
+    var projectType = hasCategory(BASE_COSTS, input.projectType) ? input.projectType : 'custom';
+    var companySize = hasCategory(SIZE_MULT, input.companySize) ? input.companySize : 'mid';
     var itMaturity = clamp(finiteNumber(input.itMaturity, 3), 1, 5);
     var dataReadiness = clamp(finiteNumber(input.dataReadiness, 2), 1, 5);
     var vendorQuote = finiteNonnegative(input.vendorQuote);
@@ -321,8 +325,10 @@
       var scopeCoveredPct = 0;
       var coveredItems = [];
       included.forEach(function (item) {
+        if (!hasCategory(INCLUDED_COVERAGE, item)) return;
         var c = INCLUDED_COVERAGE[item];
-        if (c) { scopeCoveredPct += c.v; coveredItems.push(c.label); }
+        scopeCoveredPct += c.v;
+        coveredItems.push(c.label);
       });
       scopeCoveredPct = Math.min(scopeCoveredPct, 1);
       var quoteVsTrue = clamp(Math.round((vendorQuote / costMid) * 100), 0, 100);
